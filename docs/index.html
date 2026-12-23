@@ -19,6 +19,7 @@
         <span class="brand-copy"><strong>RepoPilot</strong><small>Portfolio demo</small></span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
+        <a href="#repositories">Projects</a>
         <a href="#demo">Explore demo</a>
         <a href="#approach">How it works</a>
         <a class="source-link" href="https://github.com/ravipativenkat/RepoPilot-Enhanced" target="_blank" rel="noopener noreferrer">
@@ -38,7 +39,7 @@
             <a class="button button-primary" href="#demo">Explore the sample workspace <span aria-hidden="true">↓</span></a>
             <a class="button button-secondary" href="https://github.com/ravipativenkat/RepoPilot-Enhanced" target="_blank" rel="noopener noreferrer">View project on GitHub <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="hero-note"><span class="lock-symbol" aria-hidden="true">◆</span> Safe preview: fictional data only, no account or token needed.</div>
+          <div class="hero-note"><span class="lock-symbol" aria-hidden="true">◆</span> Public repository details with sample findings. No account or token needed.</div>
         </div>
         <div class="hero-visual" aria-label="Illustration of a repository security scan">
           <div class="visual-glow"></div>
@@ -57,12 +58,29 @@
         </div>
       </section>
 
+      <section class="repositories-section page-width" id="repositories" aria-labelledby="repositories-title">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> GitHub portfolio</div>
+            <h2 id="repositories-title">Public projects</h2>
+            <p>Browse the public repositories on <a class="inline-link" href="https://github.com/ravipativenkat" target="_blank" rel="noopener noreferrer">@ravipativenkat</a>. Choose a project to see its name in the interactive sample workspace.</p>
+          </div>
+          <span class="repo-total"><strong id="repo-total">12</strong> public repositories</span>
+        </div>
+        <div class="repo-toolbar">
+          <label class="repo-search-wrap" for="repo-search"><span aria-hidden="true">⌕</span><input id="repo-search" type="search" placeholder="Search by project, language, or description" autocomplete="off" /></label>
+          <div class="repo-toolbar-meta"><span class="repo-results-count" id="repo-count">12 projects</span><span class="snapshot-note">Snapshot: Dec 23, 2026 · public repositories only</span></div>
+        </div>
+        <div class="repository-grid" id="repository-grid" aria-live="polite"></div>
+        <p class="empty-repos" id="empty-repos" hidden>No public projects match that search.</p>
+      </section>
+
       <section class="demo-section page-width" id="demo" aria-labelledby="demo-title">
         <div class="section-heading">
           <div>
             <div class="eyebrow"><span class="eyebrow-dot"></span> Interactive preview</div>
             <h2 id="demo-title">Take a look around</h2>
-            <p>Switch between the overview, security findings, and team review. Every project and finding below is sample data.</p>
+            <p>Select any public project above, then switch between the overview, security findings, and team review. The project identity is public GitHub metadata; all scan and team results are sample data.</p>
           </div>
           <span class="demo-badge"><span></span> Read-only demo</span>
         </div>
@@ -75,18 +93,19 @@
             <button class="side-nav" type="button" data-panel="security" aria-pressed="false"><span aria-hidden="true">⛨</span> Security <b class="nav-count">3</b></button>
             <button class="side-nav" type="button" data-panel="team" aria-pressed="false"><span aria-hidden="true">⑂</span> Team review</button>
             <div class="sidebar-divider"></div>
-            <div class="sidebar-label">Sample repository</div>
-            <div class="repo-mini"><span class="repo-mini-icon">⌘</span><span><strong>checkout-api</strong><small>Python · FastAPI</small></span></div>
+            <div class="sidebar-label">Selected repository</div>
+            <div class="repo-mini"><span class="repo-mini-icon">⌘</span><span><strong id="selected-repo-sidebar">RepoPilot-Enhanced</strong><small id="selected-repo-language">Python</small></span></div>
             <div class="sidebar-lock"><span aria-hidden="true">●</span> Demo data only</div>
           </aside>
 
           <div class="demo-main">
-            <div class="demo-topbar"><div class="crumb">Workspace <span>/</span> Local projects <span>/</span> checkout-api</div><div class="demo-user"><span class="avatar">D</span><span>Demo workspace</span></div></div>
+            <div class="demo-topbar"><div class="crumb">Workspace <span>/</span> Public projects <span>/</span> <span id="selected-repo-crumb">RepoPilot-Enhanced</span></div><div class="demo-user"><span class="avatar">D</span><span>Demo workspace</span></div></div>
             <div class="demo-content">
               <div class="project-head">
-                <div><div class="project-kicker">SAMPLE PROJECT <span class="branch-pill">⌁ main</span></div><h3>checkout-api</h3><p>Example service for a fictional online shop.</p></div>
+                <div><div class="project-kicker">PUBLIC REPOSITORY · SAMPLE PREVIEW <span class="branch-pill">GitHub</span></div><h3 id="selected-repo-title">RepoPilot-Enhanced</h3><p id="selected-repo-description">No description set on GitHub.</p></div>
                 <button id="run-scan" class="button button-small" type="button"><span aria-hidden="true">↻</span> Run sample scan</button>
               </div>
+              <div class="sample-preview-note"><span aria-hidden="true">ⓘ</span> This repository’s files have not been scanned. The readiness, findings, and team activity below are illustrative demo data.</div>
               <div class="scan-status" id="scan-status" role="status" aria-live="polite">Last sample scan: today · 10:42 AM</div>
 
               <div class="metric-row" aria-label="Sample project metrics">
@@ -143,7 +162,7 @@
             </div>
           </div>
         </div>
-        <p class="demo-disclaimer"><span aria-hidden="true">ⓘ</span> This is a simulated workspace. Buttons only switch demo views or expand sample explanations; they do not scan files or contact GitHub.</p>
+        <p class="demo-disclaimer"><span aria-hidden="true">ⓘ</span> The selected repository name and public details are real. This preview does not read repository files or contact GitHub; all health scores, findings, and team activity are fabricated sample data.</p>
       </section>
 
       <section class="approach-section page-width" id="approach" aria-labelledby="approach-title">
@@ -162,6 +181,6 @@
       </section>
     </main>
 
-    <footer class="site-footer page-width"><span>© 2026 RepoPilot · Portfolio demo</span><span>Sample data only · No GitHub credentials or project files are accessed</span></footer>
+    <footer class="site-footer page-width"><span>© 2026 RepoPilot · Portfolio demo</span><span>Public repository snapshot · Sample scan data · No credentials or project files are accessed</span></footer>
   </body>
 </html>

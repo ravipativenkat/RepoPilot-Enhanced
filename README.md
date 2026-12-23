@@ -4,7 +4,7 @@ RepoPilot is a local-first developer workspace for preparing repositories, check
 
 ## Portfolio demo
 
-Explore the [interactive read-only demo](https://ravipativenkat.github.io/RepoPilot-Enhanced/). It uses fictional sample data only; it does not connect to GitHub, read local folders, or perform repository actions. The full application remains a local-first tool; see the local setup instructions below to run it.
+Explore the [interactive read-only demo](https://ravipativenkat.github.io/RepoPilot-Enhanced/). It lists a static snapshot of public repository names and metadata from the GitHub profile; private repositories are excluded. The selected repository name is real, while all health scores, security findings, and team activity are clearly labeled sample data. The demo does not connect to GitHub, read repository files, or perform repository actions. The full application remains a local-first tool; see the local setup instructions below to run it.
 
 To enable or refresh the Pages site, open **Settings → Pages** and select **Deploy from a branch**, branch **main**, folder **/docs**.
 
