@@ -1,9 +1,11 @@
 """Thin, non-interactive wrapper around the Git CLI."""
 
+import base64
 import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 class GitError(RuntimeError):
@@ -37,12 +39,22 @@ class GitService:
         )
         return env
 
-    def run(self, args: list[str], cwd: Path, check: bool = True, input_text: str | None = None) -> GitResult:
+    def run(
+        self,
+        args: list[str],
+        cwd: Path,
+        check: bool = True,
+        input_text: str | None = None,
+        extra_env: dict[str, str] | None = None,
+    ) -> GitResult:
+        env = self._env()
+        if extra_env:
+            env.update(extra_env)
         try:
             proc = subprocess.run(
                 [self.executable, *args],
                 cwd=str(cwd),
-                env=self._env(),
+                env=env,
                 input=input_text,
                 capture_output=True,
                 text=True,
@@ -202,12 +214,26 @@ class GitService:
             return []
         return [line.strip() for line in res.stdout.splitlines() if line.strip()]
 
-    def push(self, path: Path, remote: str, branch: str, set_upstream: bool = True) -> str:
+    def push(self, path: Path, remote: str, branch: str, set_upstream: bool = True, token: str | None = None) -> str:
         args = ["push"]
         if set_upstream:
             args.append("--set-upstream")
         args += [remote, branch]
-        res = self.run(args, path)
+        extra_env: dict[str, str] = {}
+        remote_url = self.remote_url(path, remote) or ""
+        parsed = urlsplit(remote_url)
+        if token and parsed.scheme.lower() == "https" and (parsed.hostname or "").lower() == "github.com":
+            # Keep the token out of Git's command line and repository config. Git reads
+            # this one-command config from the child process environment only.
+            credential = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
+            extra_env = {
+                "GIT_CONFIG_COUNT": "2",
+                "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+                "GIT_CONFIG_VALUE_0": "",
+                "GIT_CONFIG_KEY_1": "http.https://github.com/.extraheader",
+                "GIT_CONFIG_VALUE_1": f"AUTHORIZATION: basic {credential}",
+            }
+        res = self.run(args, path, extra_env=extra_env)
         return (res.stdout + res.stderr).strip()
 
     def log(self, path: Path, limit: int = 20) -> list[dict]:

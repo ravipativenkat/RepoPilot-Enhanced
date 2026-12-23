@@ -7,6 +7,10 @@ $projectRoot = $PSScriptRoot
 $backendDir = Join-Path $projectRoot 'backend'
 $frontendDir = Join-Path $projectRoot 'frontend'
 $pythonPath = Join-Path $backendDir '.venv\Scripts\python.exe'
+if (-not (Test-Path -LiteralPath $pythonPath)) {
+    $existingRootPython = Join-Path $projectRoot '.venv\Scripts\python.exe'
+    if (Test-Path -LiteralPath $existingRootPython) { $pythonPath = $existingRootPython }
+}
 
 if (-not (Test-Path -LiteralPath $pythonPath)) {
     $pyLauncher = Get-Command py -ErrorAction SilentlyContinue

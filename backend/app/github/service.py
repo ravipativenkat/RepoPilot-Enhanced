@@ -13,6 +13,7 @@ import threading
 import httpx
 
 from app.core.redaction import redact_text
+from app.core.profile import active_profile_id, set_active_profile
 
 API_URL = "https://api.github.com"
 _NAME_INVALID = re.compile(r"[^A-Za-z0-9._-]+")
@@ -88,6 +89,27 @@ class GitHubService:
                 pass
         return None, None
 
+    def resolve_profile_token(self) -> tuple[str | None, str | None]:
+        """Return a GitHub credential only when it belongs to the active local profile."""
+        token, source = self.resolve_token()
+        account_id = active_profile_id()
+        if not token or account_id is None:
+            return None, None
+        response = self._request(token, "GET", "/user")
+        if response.status_code != 200:
+            set_active_profile(None)
+            raise GitHubError("The GitHub credential for this profile is no longer valid. Sign in again.", status_code=401, code="github_auth_expired")
+        current_account_id = str((response.json() or {}).get("id") or "")
+        if current_account_id != account_id:
+            set_active_profile(None)
+            raise GitHubError(
+                "The available GitHub credential belongs to a different account than the signed-in RepoPilot profile. "
+                "Sign out, then sign in with the matching GitHub account.",
+                status_code=403,
+                code="github_profile_mismatch",
+            )
+        return token, source
+
     def connect_token(self, token: str) -> dict:
         """Verify a token and retain it in memory only for this backend session."""
         token = token.strip()
@@ -95,6 +117,9 @@ class GitHubService:
         if response.status_code != 200:
             raise GitHubError("GitHub rejected this token. Check that it is valid and has the required repository permissions.", status_code=401, code="github_auth")
         data = response.json()
+        account_id = data.get("id")
+        if account_id is not None and active_profile_id() != str(account_id):
+            set_active_profile(None)
         global _SESSION_TOKEN
         with _SESSION_TOKEN_LOCK:
             _SESSION_TOKEN = token
@@ -104,6 +129,8 @@ class GitHubService:
             "authenticated": True,
             "token_source": "session",
             "account": data.get("login"),
+            "account_id": str(account_id) if account_id is not None else None,
+            "profile_active": account_id is not None and active_profile_id() == str(account_id),
             "message": f"Connected as {data.get('login')}. This token is held in memory until RepoPilot closes.",
         }
 
@@ -159,9 +186,12 @@ class GitHubService:
             "authenticated": False,
             "token_source": source,
             "account": None,
+            "account_id": None,
+            "profile_active": False,
             "message": None,
         }
         if not token:
+            set_active_profile(None)
             info["message"] = (
                 "No GitHub token found. Install and sign in with the GitHub CLI (gh auth login) "
                 "or set REPOPILOT_GITHUB_TOKEN in backend/.env."
@@ -172,8 +202,13 @@ class GitHubService:
             data = response.json()
             info["authenticated"] = True
             info["account"] = data.get("login")
+            info["account_id"] = str(data.get("id")) if data.get("id") is not None else None
+            info["profile_active"] = info["account_id"] is not None and active_profile_id() == info["account_id"]
+            if not info["profile_active"]:
+                set_active_profile(None)
             info["message"] = f"Connected as {data.get('login')}."
         else:
+            set_active_profile(None)
             info["message"] = f"GitHub rejected the token (HTTP {response.status_code})."
         return info
 
@@ -198,8 +233,24 @@ class GitHubService:
             message = response.text[:200]
         if response.status_code == 422 and "already exists" in message.lower():
             raise GitHubError(f"A repository named '{name}' already exists on your account.", status_code=409, code="repo_exists")
-        if response.status_code in (401, 403):
-            raise GitHubError(f"GitHub rejected the request: {message or 'not authorized'}", status_code=400, code="github_auth")
+        if response.status_code == 401:
+            raise GitHubError(
+                "GitHub rejected the connected credential while creating the repository. It may have expired "
+                "or been revoked. Reconnect GitHub in Settings, then try again.",
+                status_code=401,
+                code="github_auth_expired",
+            )
+        if response.status_code == 403:
+            raise GitHubError(
+                "GitHub accepted the sign-in but blocked repository creation. For a fine-grained token, "
+                "grant Repository creation: Read and write (Administration: Read and write also works, "
+                "but is broader). Contents: Read and write is needed for pushing the code. "
+                "For GitHub CLI sign-in, authorize the CLI with the repo scope. If this is an organization, "
+                "an organization owner may also need to approve the token. Then reconnect and retry. "
+                f"GitHub said: {message or 'not authorized'}",
+                status_code=403,
+                code="github_missing_permissions",
+            )
         raise GitHubError(f"GitHub could not create the repository: {message or response.status_code}", status_code=400)
 
     def list_pulls(self, token: str, full_name: str, state: str = "open") -> list[dict]:
@@ -239,6 +290,14 @@ class GitHubService:
             message = (response.json() or {}).get("message") or ""
         except ValueError:
             message = ""
+        if response.status_code in (401, 403):
+            raise GitHubError(
+                "GitHub blocked pull request creation. For a fine-grained token, grant Pull requests: "
+                "Read and write for this repository. The token must also have access to the repository. "
+                f"GitHub said: {message or 'not authorized'}",
+                status_code=403,
+                code="github_pull_permissions",
+            )
         raise GitHubError(f"GitHub could not create the pull request: {message or response.status_code}", status_code=400, code="github_pull_create_failed")
 
     def pull_details(self, token: str, full_name: str, number: int) -> dict:
@@ -287,3 +346,11 @@ class GitHubService:
             "reviews": reviews,
             "comments": comments,
         }
+
+
+def resolve_token_for_active_profile(gh: GitHubService) -> tuple[str | None, str | None]:
+    """Resolve the profile-checked method, retaining compatibility with service adapters."""
+    resolver = getattr(gh, "resolve_profile_token", None)
+    if callable(resolver):
+        return resolver()
+    return gh.resolve_token()

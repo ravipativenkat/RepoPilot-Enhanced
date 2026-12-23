@@ -4,9 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.redaction import redact_text
+from app.api.github import get_github_service
 from app.database.models import OperationPlan, Project
 from app.database.session import get_db
 from app.detectors.engine import apply_overrides
+from app.github.service import GitHubService, resolve_token_for_active_profile
 from app.repository.automation import (
     PlanError,
     apply_plan,
@@ -150,12 +152,19 @@ def git_commit(project_id: int, payload: CommitRequest, db: Session = Depends(ge
 
 
 @router.post("/projects/{project_id}/git/push")
-def git_push(project_id: int, payload: PushRequest, db: Session = Depends(get_db)) -> dict:
+def git_push(
+    project_id: int,
+    payload: PushRequest,
+    db: Session = Depends(get_db),
+    gh: GitHubService = Depends(get_github_service),
+) -> dict:
     project = _project(db, project_id)
+    token, _source = resolve_token_for_active_profile(gh)
     return push_branch(
         db, project, get_git(db),
         remote=payload.remote, branch=payload.branch,
         bypass=payload.bypass_security, reason=payload.bypass_reason, confirm=payload.confirm,
+        token=token,
     )
 
 

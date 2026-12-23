@@ -20,6 +20,7 @@ import { formatDateTime, shortSha } from '../../lib/format';
 import type { Finding, GitStatus, ProjectDetail } from '../../lib/types';
 import { ErrorBanner, Spinner, useToast } from '../ui';
 import { FindingCard } from '../SecurityPanel';
+import { Link } from 'react-router-dom';
 
 type PlanKind = 'gitignore' | 'readme' | 'contributing' | 'license' | 'env_example' | 'bundle';
 
@@ -87,6 +88,7 @@ export default function AutomationTab({
   const [ghDescription, setGhDescription] = useState(project.description || '');
   const [approvePublish, setApprovePublish] = useState(false);
   const [published, setPublished] = useState<{ html_url: string; full_name: string } | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
 
   const loadGit = useCallback(async () => {
     try {
@@ -235,6 +237,7 @@ export default function AutomationTab({
     event.preventDefault();
     if (!approvePublish && !bypass) return;
     if (bypass && !bypassReason.trim()) return;
+    setPublishError(null);
     setBusy('publish');
     try {
       const result = await api.post<{
@@ -250,12 +253,15 @@ export default function AutomationTab({
         bypass_reason: bypass ? bypassReason.trim() : undefined,
       });
       setPublished({ html_url: result.repository.html_url, full_name: result.repository.full_name });
+      setPublishError(null);
       setApprovePublish(false);
       setBlocked(null);
       toast('success', `Published to ${result.repository.full_name}.`);
       await reloadAll();
     } catch (err) {
-      if (!handleBlocked(err, 'publish')) toast('error', errorMessage(err));
+      if (err instanceof ApiError && ['github_missing_permissions', 'github_push_permissions'].includes(err.code ?? '')) {
+        setPublishError(err.message);
+      } else if (!handleBlocked(err, 'publish')) toast('error', errorMessage(err));
     } finally {
       setBusy(null);
     }
@@ -541,6 +547,13 @@ export default function AutomationTab({
             </a>
           </p>
         )}
+        {publishError && (
+          <div role="alert" className="mt-3 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-950 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-100">
+            <p className="font-semibold">GitHub needs another permission</p>
+            <p className="mt-1 text-xs leading-5">{publishError}</p>
+            <Link to="/settings#github-connection" className="mt-2 inline-flex text-xs font-semibold underline">Review sign-in and token permissions</Link>
+          </div>
+        )}
 
         {gh && !gh.authenticated ? (
           <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
@@ -549,6 +562,7 @@ export default function AutomationTab({
             <p className="mt-1 text-xs">
               On Windows, run <span className="mono">gh auth login</span> once, or save a token as <span className="mono">REPOPILOT_GITHUB_TOKEN</span> in <span className="mono">backend/.env</span>.
             </p>
+            <Link to="/settings#github-connection" className="mt-2 inline-flex text-xs font-semibold underline">Open GitHub sign-in and permission steps</Link>
           </div>
         ) : (
           <form onSubmit={(e) => doPublish(e)} className="mt-3 space-y-3">
@@ -557,6 +571,9 @@ export default function AutomationTab({
                 <CheckCircle2 className="h-3.5 w-3.5" /> Connected as {gh.account}
               </p>
             )}
+            <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2.5 text-xs leading-5 text-brand-950 dark:border-brand-500/20 dark:bg-brand-500/10 dark:text-brand-100">
+              <strong>Before you publish:</strong> a fine-grained token needs <strong>Repository creation: Read and write</strong> to create this repo and <strong>Contents: Read and write</strong> to push project files. For an existing repo, include it under Repository access. GitHub CLI sign-in requests its broader <span className="mono">repo</span> access.
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="label">Repository name</span>

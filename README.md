@@ -17,16 +17,18 @@ RepoPilot is a local-first developer workspace for preparing repositories, check
 - Create a private GitHub repository and push from the project workflow after a clear confirmation.
 - Fetch branches, create and switch local branches, compare contributor branches for conflicts, overlapping files and missing relative imports.
 - List pull requests, create one from a pushed branch, and inspect CI checks, reviews, comments and merge readiness.
-- GitHub tokens entered in the UI are kept in backend memory only for the current run. GitHub CLI stores its own sign-in credential. Existing repository work needs access to the selected repository. New-repository creation needs GitHub repository creation permission.
+- GitHub tokens entered in the UI are kept in backend memory only for the current run and are used for GitHub API calls and HTTPS pushes without being written to Git configuration. GitHub CLI stores its own sign-in credential. The app shows the required permission when GitHub rejects an action.
 
 ### Team workflow and reporting
 - Keep a local contributor roster with GitHub usernames and planning roles.
 - Plan work in a drag-and-drop Kanban board with project, assignee, branch, pull-request, commit and due-date fields.
 - Filter reports by period and project; export CSV or JSON, print to PDF, and save report snapshots locally.
 
-## Local collaboration limits
+## Local profiles and collaboration limits
 
-The team roster and its role labels are planning metadata. RepoPilot is a single-user local desktop tool: it does not create sign-in accounts or enforce access control for other people on this computer. GitHub repository permissions, branch protections and required reviews are enforced by GitHub. The integration preview explains potential merge issues; a developer still reviews and merges the code.
+RepoPilot opens a local profile after GitHub sign-in and stores each profile's projects, tasks, settings, scans and activity in a separate SQLite database. Logging out hides that profile's workspace without deleting it. Existing single-user data is assigned to the first GitHub profile that signs in after this update. Only one profile can be active in the local backend at a time.
+
+This remains a local desktop tool, not a public multi-user service. The active profile is process-wide, and people who can access the local app while a profile is signed in can use that profile. A public deployment needs per-browser authentication sessions and server-side tenant isolation. GitHub repository permissions, branch protections and required reviews are enforced by GitHub. The integration preview explains potential merge issues; a developer still reviews and merges the code.
 
 The security audit is a static check, not a certification. It cannot prove that every application route is authorized, every credential is safe, or every dependency is free from advisories. Run the project's own build, tests and deployment checks before release.
 
@@ -57,13 +59,14 @@ The launcher opens backend and frontend consoles, binds both services to loopbac
 
 ## Connect GitHub
 
-1. Open Settings → GitHub connection.
-2. For the recommended CLI flow, install GitHub CLI, press Connect with GitHub CLI, and finish sign-in in the terminal/browser.
-3. Or create a fine-grained personal access token restricted to the repository you need, with the minimum required permissions, then paste it into Connect with a token.
-4. Return to Branches & PRs and select a project with a GitHub remote.
-5. Fetch the contributor branch, run Review integration, and fix any reported conflicts or missing imports. Push the branch before creating its pull request.
+1. Open Settings → GitHub connection and review the permission guide before connecting.
+2. GitHub CLI sign-in requests GitHub CLI's broad `repo` access. Approve the CLI in the browser, then use Check status.
+3. Or create a fine-grained personal access token and grant Contents: Read and write for pushes, Repository creation: Read and write when RepoPilot must create a repository, and Pull requests: Read and write only when using the PR tools. Metadata: Read is required and GitHub selects it automatically.
+4. For pushes to an existing repository, include that repository in the token's Repository access selection. Paste the token into Connect with a token.
+5. Return to Branches & PRs and select a project with a GitHub remote.
+6. Fetch the contributor branch, run Review integration, and fix any reported conflicts or missing imports. Push the branch before creating its pull request.
 
-For an existing repository, the token needs repository access, Contents read/write, Pull requests read/write and Metadata read. Creating a new repository additionally needs Repository creation or Administration write permission.
+Signing in confirms the GitHub identity, not that every permission is present. GitHub checks access for each operation. Creating a new repository needs Repository creation: Read and write (or the broader Administration: Read and write). Pushing needs Contents: Read and write. Creating a pull request needs Pull requests: Read and write.
 
 ## Manual startup
 

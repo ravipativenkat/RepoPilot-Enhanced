@@ -327,6 +327,8 @@ export interface GitHubStatus {
   cli_available: boolean;
   cli_version: string | null;
   authenticated: boolean;
+  profile_active: boolean;
+  account_id: string | null;
   token_source: string | null;
   account: string | null;
   message: string | null;

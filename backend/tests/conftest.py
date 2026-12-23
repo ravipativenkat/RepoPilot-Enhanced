@@ -28,9 +28,10 @@ def app_env(tmp_path, monkeypatch):
     monkeypatch.delenv("REPOPILOT_GITHUB_TOKEN", raising=False)
     _reset_caches()
     from app.main import create_app
-    from app.database.session import init_db
+    from app.database.session import activate_profile, init_db
 
     init_db()
+    activate_profile("1000000000")
     application = create_app()
     yield application
     application.dependency_overrides.clear()

@@ -3,9 +3,10 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from app.core.profile import set_active_profile
 from app.database.models import Project
-from app.database.session import get_db
-from app.github.service import GitHubError, GitHubService, parse_github_remote
+from app.database.session import activate_profile, get_db
+from app.github.service import GitHubError, GitHubService, parse_github_remote, resolve_token_for_active_profile
 from app.repository.git import GitService
 from app.schemas import GitHubTokenConnectRequest, PublishRequest, PullRequestCreate
 from app.services import audit, policy, settings_store
@@ -35,9 +36,21 @@ def connect_github_cli(gh: GitHubService = Depends(get_github_service)) -> dict:
     return gh.start_cli_login()
 
 
+@router.post("/github/activate")
+def activate_github_profile(gh: GitHubService = Depends(get_github_service)) -> dict:
+    status = gh.status()
+    account_id = status.get("account_id")
+    if not status.get("authenticated") or not account_id:
+        raise HTTPException(status_code=401, detail="GitHub is not connected. Sign in with GitHub CLI or a personal access token first.")
+    activate_profile(account_id)
+    status["profile_active"] = True
+    return status
+
+
 @router.post("/github/disconnect")
 def disconnect_github(gh: GitHubService = Depends(get_github_service)) -> dict:
     gh.disconnect_session()
+    set_active_profile(None)
     return gh.status()
 
 
@@ -62,7 +75,7 @@ def list_project_pulls(
     project = db.get(Project, project_id)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found.")
-    token, _source = gh.resolve_token()
+    token, _source = resolve_token_for_active_profile(gh)
     if not token:
         raise HTTPException(status_code=401, detail="Connect a GitHub account in Settings to load pull requests.")
     repository = _repository_name(db, project)
@@ -81,7 +94,7 @@ def create_project_pull(
         raise HTTPException(status_code=404, detail="Project not found.")
     mode = settings_store.get_setting(db, "operating_mode")
     policy.require_confirmation(mode, payload.confirm, always=True, action="Creating a pull request")
-    token, _source = gh.resolve_token()
+    token, _source = resolve_token_for_active_profile(gh)
     if not token:
         raise HTTPException(status_code=401, detail="Connect a GitHub account in Settings before creating a pull request.")
     repository = _repository_name(db, project)
@@ -104,7 +117,7 @@ def get_project_pull_details(
     project = db.get(Project, project_id)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found.")
-    token, _source = gh.resolve_token()
+    token, _source = resolve_token_for_active_profile(gh)
     if not token:
         raise HTTPException(status_code=401, detail="Connect a GitHub account in Settings to load pull request checks.")
     repository = _repository_name(db, project)

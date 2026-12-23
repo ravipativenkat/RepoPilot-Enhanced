@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.redaction import redact_text
 from app.database.models import Project
-from app.github.service import GitHubError, GitHubService, sanitize_repo_name
+from app.github.service import GitHubError, GitHubService, parse_github_remote, resolve_token_for_active_profile, sanitize_repo_name
 from app.repository.git import GitError, GitService
 from app.security import service as security_service
 from app.security.scanner import ScanOutcome, scan_commits, scan_staged
@@ -75,6 +75,38 @@ def _validate_branch_name(branch: str) -> None:
         raise WorkflowError("Invalid branch name.")
     if ".." in branch or "//" in branch or any(ch in branch for ch in " ~^:?*[\\\""):
         raise WorkflowError("Invalid branch name.")
+
+
+def _github_push_error(exc: GitError, remote_url: str | None, repo_name: str | None = None) -> tuple[str, str]:
+    """Turn common GitHub auth failures into an actionable permission message."""
+    message = redact_text(str(exc))
+    is_github = bool(parse_github_remote(remote_url))
+    lower = message.lower()
+    permission_denied = any(
+        marker in lower
+        for marker in ("permission to ", "write access to repository not granted", "authentication failed", "403", "repository not found", "access denied")
+    )
+    if is_github and permission_denied:
+        repo_text = f" for {repo_name}" if repo_name else " for this repository"
+        remote = (remote_url or "").lower()
+        if remote.startswith("https://github.com/"):
+            auth_hint = (
+                "Use a fine-grained token with this repository selected and Contents: Read and write, or "
+                "sign in again with GitHub CLI and approve its repo access. Your GitHub account must also "
+                "have write access to the repository."
+            )
+        else:
+            auth_hint = (
+                "This remote uses SSH, so the connected personal access token is not used for this push. "
+                "Register an SSH key with write access to the repository, or change the remote to HTTPS "
+                "to use the connected token."
+            )
+        return (
+            "GitHub refused the code push" + repo_text + ". " + auth_hint + " If this happened during Publish, the repository "
+            "may already exist; use Push to retry instead of publishing again.",
+            "github_push_permissions",
+        )
+    return message, "push_failed"
 
 
 def commit_changes(
@@ -153,6 +185,7 @@ def push_branch(
     bypass: bool = False,
     reason: str | None = None,
     confirm: bool = False,
+    token: str | None = None,
 ) -> dict:
     mode = _mode(db)
     policy.require_confirmation(mode, confirm, action="Pushing")
@@ -186,10 +219,11 @@ def push_branch(
         )
         raise
     try:
-        output = git.push(path, remote, branch, set_upstream=upstream is None)
+        output = git.push(path, remote, branch, set_upstream=upstream is None, token=token)
     except GitError as exc:
         audit.record(db, "git.push", f"Push to {remote}/{branch} failed", project_id=project.id, status="failed", error=str(exc))
-        raise WorkflowError(str(exc), 502, "push_failed") from exc
+        detail, code = _github_push_error(exc, git.remote_url(path, remote))
+        raise WorkflowError(detail, 502, code) from exc
     audit.record(
         db, "git.push", f"Pushed {len(shas)} commit(s) to {remote}/{branch}", project_id=project.id,
         details={"remote": remote, "branch": branch, "commits": len(shas),
@@ -234,7 +268,7 @@ def publish_to_github(
             "An 'origin' remote already exists for this project. Use Commit and Push instead.", 409, "remote_exists"
         )
     name = sanitize_repo_name(repo_name or project.name)
-    token, _source = gh.resolve_token()
+    token, _source = resolve_token_for_active_profile(gh)
     if not token:
         raise GitHubError(
             "GitHub is not connected. Sign in with the GitHub CLI (gh auth login) or set REPOPILOT_GITHUB_TOKEN.",
@@ -274,18 +308,22 @@ def publish_to_github(
     project.github_visibility = repo["visibility"]
     db.commit()
     try:
-        git.push(path, "origin", branch, set_upstream=True)
+        git.push(path, "origin", branch, set_upstream=True, token=token)
     except GitError as exc:
         audit.record(
             db, "github.publish", f"Repository {repo['full_name']} created, but pushing failed",
             project_id=project.id, status="failed", error=str(exc),
             details={"full_name": repo["full_name"], "html_url": repo["html_url"]},
         )
-        raise WorkflowError(
-            f"Repository {repo['full_name']} was created on GitHub, but pushing failed: {redact_text(str(exc))}. "
-            "Fix the problem and use Push to retry.",
-            502, "push_failed",
-        ) from exc
+        detail, code = _github_push_error(exc, repo["clone_url"], repo["full_name"])
+        if code == "push_failed":
+            detail = (
+                f"Repository {repo['full_name']} was created on GitHub, but pushing failed: {detail}. "
+                "Fix the problem and use Push to retry."
+            )
+        else:
+            detail = f"Repository {repo['full_name']} was created on GitHub. {detail}"
+        raise WorkflowError(detail, 502, code) from exc
     audit.record(
         db, "github.publish", f"Published to {repo['full_name']} ({repo['visibility']})",
         project_id=project.id,

@@ -4,8 +4,6 @@ import json
 import shutil
 import sqlite3
 from datetime import datetime, timezone
-from pathlib import Path
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,7 +12,7 @@ from app import __version__
 from app.core.config import get_settings
 from app.core.redaction import redact_text
 from app.database.models import AuditLog, Project, SecurityScan, WorkspaceRoot
-from app.database.session import get_db
+from app.database.session import get_db, get_profile_database_path
 from app.repository.git import GitService
 from app.schemas import SettingsUpdate
 from app.security.scanner import GitleaksScanner
@@ -54,7 +52,7 @@ def get_settings_view(db: Session = Depends(get_db)) -> dict:
         "operating_modes": list(settings_store.OPERATING_MODES),
         "allowed_origins": settings.allowed_origin_list,
         "api_token_required": bool(settings.api_token),
-        "data_dir": str(settings.data_dir),
+        "data_dir": str(get_profile_database_path().parent),
     }
 
 
@@ -77,26 +75,25 @@ def update_settings(payload: SettingsUpdate, db: Session = Depends(get_db)) -> d
 
 
 @router.get("/system/logs")
-def logs(lines: int = 200) -> dict:
+def logs(lines: int = 200, _db: Session = Depends(get_db)) -> dict:
     lines = max(1, min(lines, 1000))
-    log_file = get_settings().log_dir / "repopilot.log"
-    if not log_file.is_file():
-        return {"file": "repopilot.log", "lines": []}
-    try:
-        content = log_file.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]
-    except OSError:
-        return {"file": "repopilot.log", "lines": []}
-    return {"file": "repopilot.log", "lines": [redact_text(line) for line in content]}
+    entries = list(_db.execute(select(AuditLog).order_by(AuditLog.id.desc()).limit(lines)).scalars())
+    content = [
+        f"{entry.timestamp.isoformat()} {entry.status.upper()} {entry.action} {entry.summary}"
+        for entry in reversed(entries)
+    ]
+    return {"file": "profile activity", "lines": [redact_text(line) for line in content]}
 
 
 @router.post("/system/backup")
 def create_backup(db: Session = Depends(get_db)) -> dict:
     settings = get_settings()
-    backups_dir = settings.data_dir / "backups"
+    profile_db_path = get_profile_database_path()
+    backups_dir = profile_db_path.parent / "backups"
     backups_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     target = backups_dir / f"repopilot-{stamp}.db"
-    db_path = settings.data_dir / "repopilot.db"
+    db_path = profile_db_path
     if not db_path.is_file():
         raise HTTPException(status_code=404, detail="Database file not found.")
     source = sqlite3.connect(str(db_path))
@@ -111,8 +108,8 @@ def create_backup(db: Session = Depends(get_db)) -> dict:
 
 
 @router.get("/system/backups")
-def list_backups() -> dict:
-    backups_dir = get_settings().data_dir / "backups"
+def list_backups(_db: Session = Depends(get_db)) -> dict:
+    backups_dir = get_profile_database_path().parent / "backups"
     if not backups_dir.is_dir():
         return {"backups": []}
     items = []
