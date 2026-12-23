@@ -1,0 +1,57 @@
+# RepoPilot local state
+# Local environment files. Keep the example template trackable.
+.env
+.env.*
+!.env.example
+backend/data/
+backend/.venv/
+backend/**/__pycache__/
+backend/.pytest_cache/
+/.venv/
+.repopilot-runtime/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+repopilot-phase1.zip
+
+# Added by RepoPilot
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+logs/
+*.pem
+*.key
+*.p12
+*.pfx
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+build/
+dist/
+.coverage
+htmlcov/
+node_modules/
+coverage/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.cache/

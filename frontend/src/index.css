@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe6ff;
+  --color-brand-200: #bfd2ff;
+  --color-brand-300: #93b4ff;
+  --color-brand-400: #608cff;
+  --color-brand-500: #3b6cf6;
+  --color-brand-600: #254fe0;
+  --color-brand-700: #1f3fb6;
+  --color-brand-800: #1f378f;
+  --color-brand-900: #1e3272;
+  --color-brand-950: #131f45;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-[#f4f6fb] text-slate-900 antialiased dark:bg-[#080d18] dark:text-slate-100;
+  background-image: radial-gradient(ellipse at 8% -10%, rgb(59 108 246 / 0.09), transparent 42%), radial-gradient(ellipse at 92% 0%, rgb(16 185 129 / 0.045), transparent 35%);
+}
+
+.dark body {
+  background-image: radial-gradient(ellipse at 10% -12%, rgb(59 108 246 / 0.14), transparent 46%), radial-gradient(ellipse at 90% 0%, rgb(16 185 129 / 0.055), transparent 34%);
+}
+
+::selection {
+  @apply bg-brand-500/25;
+}
+
+/* Subtle scrollbars that fit both themes */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.45) transparent;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200/70 bg-white/90 shadow-[0_8px_28px_-20px_rgba(15,23,42,.32)] backdrop-blur-sm dark:border-slate-800/90 dark:bg-slate-900/85 dark:shadow-black/20;
+  }
+
+  .section-title {
+    @apply text-sm font-semibold tracking-tight text-slate-900 dark:text-white;
+  }
+
+  .section-copy {
+    @apply mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400;
+  }
+
+  .count-pill {
+    @apply inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-white px-2 text-[11px] font-semibold text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-300;
+  }
+
+  .avatar-small {
+    @apply inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700 dark:bg-brand-500/20 dark:text-brand-200;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-brand-600 text-white shadow-sm hover:bg-brand-500 active:bg-brand-700;
+  }
+
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+  }
+
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800;
+  }
+
+  .btn-danger {
+    @apply bg-rose-600 text-white hover:bg-rose-500;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .mono {
+    @apply font-mono text-[12.5px] leading-relaxed;
+  }
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.print-only { display: none; }
+
+@media print {
+  body { background: white !important; color: #0f172a !important; }
+  aside, header, footer, button, select, input { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .card { break-inside: avoid; box-shadow: none !important; border-color: #cbd5e1 !important; background: white !important; }
+  .print-only { display: block; }
+}
