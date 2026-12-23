@@ -2,6 +2,12 @@
 
 RepoPilot is a local-first developer workspace for preparing repositories, checking security, coordinating branch work, and connecting approved changes to GitHub. It runs a FastAPI backend, local SQLite database, and React interface on your Windows computer.
 
+## Portfolio demo
+
+Explore the [interactive read-only demo](https://ravipativenkat.github.io/RepoPilot-Enhanced/). It uses fictional sample data only; it does not connect to GitHub, read local folders, or perform repository actions. The full application remains a local-first tool; see the local setup instructions below to run it.
+
+To enable or refresh the Pages site, open **Settings → Pages** and select **Deploy from a branch**, branch **main**, folder **/docs**.
+
 ## Implemented product areas
 
 ### Repository setup and security

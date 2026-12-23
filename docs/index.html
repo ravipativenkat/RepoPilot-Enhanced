@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Explore RepoPilot, a local-first repository security and GitHub workflow tool, in a safe interactive demo." />
+    <meta name="theme-color" content="#080d18" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <title>RepoPilot — Interactive portfolio demo</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./demo.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header" id="top">
+      <a class="brand" href="#top" aria-label="RepoPilot home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="m14.9 8.5-1.7 4.7-4.1 2.3 1.7-4.7 4.1-2.3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-copy"><strong>RepoPilot</strong><small>Portfolio demo</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#demo">Explore demo</a>
+        <a href="#approach">How it works</a>
+        <a class="source-link" href="https://github.com/ravipativenkat/RepoPilot-Enhanced" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.3-1.23-1.65-1.23-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.76 2.53 3.84 1.8.1-.72.39-1.2.7-1.48-2.47-.28-5.07-1.23-5.07-5.48 0-1.21.43-2.2 1.14-2.98-.11-.28-.5-1.4.11-2.92 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.04-1.14 3.04-1.14.61 1.52.23 2.64.12 2.92.71.78 1.14 1.77 1.14 2.98 0 4.26-2.6 5.2-5.08 5.48.4.35.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+          Source code
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero page-width" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Repository workflow, made safer</div>
+          <h1 id="hero-title">Know what you’re shipping <span>before you push.</span></h1>
+          <p class="hero-lede">RepoPilot brings repository setup, security checks, project health, and GitHub workflows into one clear workspace.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#demo">Explore the sample workspace <span aria-hidden="true">↓</span></a>
+            <a class="button button-secondary" href="https://github.com/ravipativenkat/RepoPilot-Enhanced" target="_blank" rel="noopener noreferrer">View project on GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-note"><span class="lock-symbol" aria-hidden="true">◆</span> Safe preview: fictional data only, no account or token needed.</div>
+        </div>
+        <div class="hero-visual" aria-label="Illustration of a repository security scan">
+          <div class="visual-glow"></div>
+          <div class="visual-window">
+            <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>repopilot / review-before-push</span><span class="window-tag">DEMO</span></div>
+            <div class="code-lines" aria-hidden="true">
+              <div><span class="line-no">01</span><span class="code-muted">security_scan</span><span class="code-blue">(</span><span class="code-green">repository</span><span class="code-blue">)</span></div>
+              <div><span class="line-no">02</span><span class="code-muted">checks</span><span class="code-blue"> = [</span></div>
+              <div><span class="line-no">03</span><span class="code-green">  "secrets"</span><span class="code-blue">,</span><span class="code-green"> "dependencies"</span><span class="code-blue">,</span></div>
+              <div><span class="line-no">04</span><span class="code-green">  "configuration"</span></div>
+              <div><span class="line-no">05</span><span class="code-blue">]</span></div>
+              <div class="terminal-result"><span class="check-icon">✓</span> Scan ready <span class="result-count">3 findings to review</span></div>
+            </div>
+          </div>
+          <div class="floating-score"><span class="score-ring">82</span><span><strong>Repository readiness</strong><small>Good progress</small></span></div>
+        </div>
+      </section>
+
+      <section class="demo-section page-width" id="demo" aria-labelledby="demo-title">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Interactive preview</div>
+            <h2 id="demo-title">Take a look around</h2>
+            <p>Switch between the overview, security findings, and team review. Every project and finding below is sample data.</p>
+          </div>
+          <span class="demo-badge"><span></span> Read-only demo</span>
+        </div>
+
+        <div class="demo-shell">
+          <aside class="demo-sidebar" aria-label="Demo navigation">
+            <div class="sidebar-brand"><span class="mini-mark" aria-hidden="true">◈</span><span><strong>RepoPilot</strong><small>Developer workspace</small></span></div>
+            <div class="sidebar-label">Workspace</div>
+            <button class="side-nav is-active" type="button" data-panel="overview" aria-pressed="true"><span aria-hidden="true">▦</span> Overview</button>
+            <button class="side-nav" type="button" data-panel="security" aria-pressed="false"><span aria-hidden="true">⛨</span> Security <b class="nav-count">3</b></button>
+            <button class="side-nav" type="button" data-panel="team" aria-pressed="false"><span aria-hidden="true">⑂</span> Team review</button>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-label">Sample repository</div>
+            <div class="repo-mini"><span class="repo-mini-icon">⌘</span><span><strong>checkout-api</strong><small>Python · FastAPI</small></span></div>
+            <div class="sidebar-lock"><span aria-hidden="true">●</span> Demo data only</div>
+          </aside>
+
+          <div class="demo-main">
+            <div class="demo-topbar"><div class="crumb">Workspace <span>/</span> Local projects <span>/</span> checkout-api</div><div class="demo-user"><span class="avatar">D</span><span>Demo workspace</span></div></div>
+            <div class="demo-content">
+              <div class="project-head">
+                <div><div class="project-kicker">SAMPLE PROJECT <span class="branch-pill">⌁ main</span></div><h3>checkout-api</h3><p>Example service for a fictional online shop.</p></div>
+                <button id="run-scan" class="button button-small" type="button"><span aria-hidden="true">↻</span> Run sample scan</button>
+              </div>
+              <div class="scan-status" id="scan-status" role="status" aria-live="polite">Last sample scan: today · 10:42 AM</div>
+
+              <div class="metric-row" aria-label="Sample project metrics">
+                <div class="metric-card"><span class="metric-label">Readiness</span><strong>82<span>%</span></strong><small class="positive">↑ 8 points this week</small></div>
+                <div class="metric-card"><span class="metric-label">Security findings</span><strong>3</strong><small><span class="severity-dot high"></span> 1 high · 2 medium</small></div>
+                <div class="metric-card"><span class="metric-label">Open pull requests</span><strong>2</strong><small>1 review requested</small></div>
+                <div class="metric-card"><span class="metric-label">Project checks</span><strong>7<span>/9</span></strong><small>2 recommended items</small></div>
+              </div>
+
+              <div class="panel-tabs" role="tablist" aria-label="Sample project views">
+                <button class="panel-tab is-active" type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-panel="overview">Overview</button>
+                <button class="panel-tab" type="button" role="tab" id="tab-security" aria-controls="panel-security" aria-selected="false" data-panel="security">Security <span>3</span></button>
+                <button class="panel-tab" type="button" role="tab" id="tab-team" aria-controls="panel-team" aria-selected="false" data-panel="team">Team review</button>
+              </div>
+
+              <section class="view-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-view="overview">
+                <div class="overview-grid">
+                  <article class="content-card health-card">
+                    <div class="card-heading"><div><span class="card-eyebrow">PROJECT HEALTH</span><h4>Good foundation</h4></div><span class="status-pill status-good">On track</span></div>
+                    <div class="health-body"><div class="health-ring"><span>82<small>%</small></span></div><div class="health-copy"><strong>7 of 9 checks present</strong><p>Core setup is in place. A CI workflow and security policy would make the repository easier to maintain.</p><button class="text-button" type="button" data-panel="security">Review recommended items <span aria-hidden="true">→</span></button></div></div>
+                    <div class="health-progress"><span class="progress-82"></span></div>
+                  </article>
+                  <article class="content-card setup-card">
+                    <div class="card-heading"><div><span class="card-eyebrow">REPOSITORY SETUP</span><h4>Helpful project files</h4></div><span class="card-icon">⌂</span></div>
+                    <ul class="check-list"><li><span class="check-ok">✓</span><span><strong>README.md</strong><small>Run and setup instructions</small></span><em>Present</em></li><li><span class="check-ok">✓</span><span><strong>.gitignore</strong><small>Common generated files excluded</small></span><em>Present</em></li><li><span class="check-warn">!</span><span><strong>CI workflow</strong><small>Run checks on each pull request</small></span><em class="text-warn">Recommended</em></li></ul>
+                  </article>
+                  <article class="content-card activity-card">
+                    <div class="card-heading"><div><span class="card-eyebrow">RECENT ACTIVITY</span><h4>Team progress</h4></div><span class="card-icon">↗</span></div>
+                    <ul class="activity-list"><li><span class="activity-avatar blue">AM</span><span><strong>Alex Morgan</strong><small>opened “Add checkout retry handling”</small></span><time>2h ago</time></li><li><span class="activity-avatar purple">JT</span><span><strong>Jamie Tran</strong><small>completed dependency review</small></span><time>5h ago</time></li></ul>
+                  </article>
+                </div>
+              </section>
+
+              <section class="view-panel" id="panel-security" role="tabpanel" aria-labelledby="tab-security" data-view="security" hidden>
+                <div class="content-card findings-card">
+                  <div class="card-heading findings-heading"><div><span class="card-eyebrow">SECURITY GUARDIAN · SAMPLE RESULTS</span><h4>3 items to review</h4></div><span class="status-pill status-attention">Action recommended</span></div>
+                  <p class="muted-copy">These fictional examples show how RepoPilot explains a finding and suggests a next step. No repository was scanned for this demo.</p>
+                  <div class="finding-list">
+                    <article class="finding-item"><button class="finding-toggle" type="button" aria-expanded="false"><span class="severity-tag severity-high">High</span><span class="finding-main"><strong>Possible credential in source</strong><small>config/settings.py · line 42</small></span><span class="finding-chevron" aria-hidden="true">⌄</span></button><div class="finding-detail" hidden><code>API_TOKEN = "[sample value redacted]"</code><p>Move the value into an environment variable, confirm the real value is not tracked, and rotate it at its provider if it was exposed.</p></div></article>
+                    <article class="finding-item"><button class="finding-toggle" type="button" aria-expanded="false"><span class="severity-tag severity-medium">Medium</span><span class="finding-main"><strong>Environment files not excluded</strong><small>.gitignore · line 8</small></span><span class="finding-chevron" aria-hidden="true">⌄</span></button><div class="finding-detail" hidden><code># Add .env and .env.* to .gitignore</code><p>Ignoring these files helps prevent local configuration from being added in future commits. It does not remove a file already tracked by Git.</p></div></article>
+                    <article class="finding-item"><button class="finding-toggle" type="button" aria-expanded="false"><span class="severity-tag severity-medium">Medium</span><span class="finding-main"><strong>Dependency versions are not pinned</strong><small>requirements.txt · line 6</small></span><span class="finding-chevron" aria-hidden="true">⌄</span></button><div class="finding-detail" hidden><code>fastapi&gt;=0.100</code><p>Use a lock or constraint file so installs are reproducible, and review dependency advisories before upgrading.</p></div></article>
+                  </div>
+                </div>
+              </section>
+
+              <section class="view-panel" id="panel-team" role="tabpanel" aria-labelledby="tab-team" data-view="team" hidden>
+                <div class="content-card team-card">
+                  <div class="card-heading"><div><span class="card-eyebrow">BRANCHES &amp; PULL REQUESTS</span><h4>Coordinate changes before merge</h4></div><span class="status-pill status-good">2 open PRs</span></div>
+                  <div class="pull-card"><div class="pull-top"><span class="pull-number">#24</span><span class="status-pill status-review">Review requested</span></div><h5>Add checkout retry handling</h5><p>Helps recover from temporary payment provider errors.</p><div class="pull-meta"><span class="branch-name">feature/retry-checkout</span><span>→</span><span class="branch-name">main</span></div><div class="pull-checks"><span class="check-ok">✓</span> CI checks passed <span class="review-avatar">JT</span> Jamie Tran reviewing</div></div>
+                  <div class="pull-card"><div class="pull-top"><span class="pull-number">#22</span><span class="status-pill status-good">Ready</span></div><h5>Document local setup</h5><p>Adds onboarding steps for new contributors.</p><div class="pull-meta"><span class="branch-name">docs/local-setup</span><span>→</span><span class="branch-name">main</span></div><div class="pull-checks"><span class="check-ok">✓</span> CI checks passed</div></div>
+                  <div class="team-note"><span class="note-icon">i</span><span>The real app previews branch conflicts and missing relative imports. A developer reviews and merges the changes.</span></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <p class="demo-disclaimer"><span aria-hidden="true">ⓘ</span> This is a simulated workspace. Buttons only switch demo views or expand sample explanations; they do not scan files or contact GitHub.</p>
+      </section>
+
+      <section class="approach-section page-width" id="approach" aria-labelledby="approach-title">
+        <div class="section-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> Built for a safer workflow</div><h2 id="approach-title">From project folder to confident push</h2><p>RepoPilot helps developers see what needs attention before they publish changes.</p></div></div>
+        <div class="approach-grid">
+          <article class="approach-card"><span class="approach-number">01</span><div class="approach-icon icon-blue">⌕</div><h3>Inspect</h3><p>Detect the stack, project structure, setup gaps, and common secret patterns.</p></article>
+          <article class="approach-card"><span class="approach-number">02</span><div class="approach-icon icon-green">◉</div><h3>Review</h3><p>Read clear findings, file locations, and suggested fixes before taking action.</p></article>
+          <article class="approach-card"><span class="approach-number">03</span><div class="approach-icon icon-purple">↗</div><h3>Coordinate</h3><p>Bring contributor branches together, spot likely conflicts, and prepare pull requests.</p></article>
+          <article class="approach-card"><span class="approach-number">04</span><div class="approach-icon icon-amber">✓</div><h3>Publish</h3><p>Review security checks and approve GitHub actions from the local workspace.</p></article>
+        </div>
+      </section>
+
+      <section class="bottom-cta page-width">
+        <div><div class="eyebrow"><span class="eyebrow-dot"></span> Explore the implementation</div><h2>Curious how RepoPilot works?</h2><p>Review the source, setup instructions, and local-first security notes in the public repository.</p></div>
+        <a class="button button-primary" href="https://github.com/ravipativenkat/RepoPilot-Enhanced" target="_blank" rel="noopener noreferrer">Open the GitHub repository <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer page-width"><span>© 2026 RepoPilot · Portfolio demo</span><span>Sample data only · No GitHub credentials or project files are accessed</span></footer>
+  </body>
+</html>
